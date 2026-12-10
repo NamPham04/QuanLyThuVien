@@ -1,0 +1,48 @@
+# Web quản lý thư viện
+
+Dự án quản lý sách, độc giả, mượn trả và tiền phạt. Backend dùng NestJS và SQL Server; giao diện chính nằm trong `frontend/`.
+
+## Bản demo công khai
+
+Sau khi bật GitHub Pages bằng GitHub Actions, workflow `.github/workflows/pages.yml` sẽ xuất bản giao diện tại `https://<tai-khoan>.github.io/<ten-repo>/`. Bản Pages chạy bằng dữ liệu mẫu trong trình duyệt (`localStorage`), không kết nối database hay backend.
+
+Trong GitHub, mở **Settings → Pages** và chọn **GitHub Actions** làm nguồn. Sau đó push nhánh `main`; workflow sẽ tự triển khai lại khi có commit mới.
+
+## Chạy giao diện trên máy
+
+```bash
+cd frontend
+python3 -m http.server 5500 --bind 127.0.0.1
+```
+
+Mở `http://localhost:5500`. Để demo độc lập không cần backend, đổi `USE_MOCK: false` thành `USE_MOCK: true` trong `frontend/js/api.js`.
+
+## Chạy đầy đủ backend
+
+Cần Node.js 24 và SQL Server. Tạo database bằng cách chạy `database/library.sql`, sau đó `database/002_merge_additions.sql` cùng các script database còn lại theo thứ tự phụ thuộc.
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+Sửa `.env` với thông tin SQL Server và tự tạo `JWT_SECRET` ngẫu nhiên trước khi chạy. Không commit `.env`. Sau đó cài và khởi động backend:
+
+```bash
+npm ci
+npm run start:dev
+```
+
+Backend mặc định cung cấp API tại `http://localhost:3000/api`. Khi backend hoạt động, giữ `USE_MOCK: false` ở frontend.
+
+## Cấu trúc
+
+- `backend/` — API NestJS, xác thực, sách, độc giả, mượn trả, phạt và báo cáo.
+- `database/` — schema, stored procedure, trigger và migration SQL Server.
+- `frontend/` — ứng dụng web JavaScript.
+- `frontend-react/` — thành phần React cho luồng tạo phiếu mượn.
+- `.github/workflows/` — CI và triển khai GitHub Pages.
+
+## Giấy phép
+
+Phát hành theo MIT; xem `LICENSE`.
