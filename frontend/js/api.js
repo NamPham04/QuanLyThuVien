@@ -74,6 +74,25 @@ const loadDb = () => {
   let d;
   try { d = JSON.parse(localStorage.getItem('mockdb') || 'null'); } catch { d = null; }
   if (!d) { d = seed(); saveDb(d); }
+  // Gắn ảnh bìa cho dữ liệu demo, đồng thời bổ sung cho mockdb cũ đã lưu trong trình duyệt.
+  const sampleCovers = {
+    'Dế Mèn phiêu lưu ký': 'Anh_truyen/1_DemenPhuluyky.webp',
+    'Số đỏ': 'Anh_truyen/2.sodo.jpg',
+    'Nhà giả kim': 'Anh_truyen/NhaGiaKim.webp',
+    Sapiens: 'Anh_truyen/Sapiens_LuocsuveloaiNguoi.webp',
+    'Clean Code': 'Anh_truyen/Clean_code.webp',
+    'Đắc nhân tâm': 'Anh_truyen/DacNhanTam.jpg',
+    'Lão Hạc': 'Anh_truyen/5.LaoHac.jpg',
+    'Introduction to Algorithms': 'Anh_truyen/Introduction_to_Algorithms.jpg',
+  };
+  let coversUpdated = false;
+  for (const book of d.books || []) {
+    if (!book.cover && sampleCovers[book.title]) {
+      book.cover = sampleCovers[book.title];
+      coversUpdated = true;
+    }
+  }
+  if (coversUpdated) saveDb(d);
   return d;
 };
 const saveDb = (d) => { localStorage.setItem('mockdb', JSON.stringify(d)); return d; };
