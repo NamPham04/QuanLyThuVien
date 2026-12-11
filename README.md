@@ -35,6 +35,26 @@ npm run start:dev
 
 Backend mặc định cung cấp API tại `http://localhost:3000/api`. Khi backend hoạt động, giữ `USE_MOCK: false` ở frontend.
 
+## Chạy cả ứng dụng bằng Docker
+
+Cần Docker Engine và Docker Compose. Từ thư mục gốc dự án, tạo file cấu hình riêng:
+
+```bash
+cp .env.docker.example .env
+```
+
+Sửa `.env`: đặt mật khẩu SQL Server mạnh (ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt) cùng một `JWT_SECRET` ngẫu nhiên dài. Sau đó chạy:
+
+```bash
+docker compose up --build -d
+```
+
+Lần đầu Docker sẽ khởi động SQL Server, tạo schema từ các script `library.sql`, `002_merge_additions.sql`, `003_borrow_requests.sql` và `004.sql`, rồi chạy backend và giao diện. Mở **http://localhost:8080**. API chạy ở **http://localhost:3000/api**. Dữ liệu SQL Server và ảnh tải lên được lưu trong Docker volumes.
+
+Xem log bằng `docker compose logs -f`. Dừng ứng dụng bằng `docker compose down`; lệnh này giữ dữ liệu. Để xóa hẳn database và ảnh đã tải lên cùng các volumes, chạy `docker compose down -v`.
+
+SQL Server container của Microsoft yêu cầu máy chủ Linux x86-64. Database được tự khởi tạo khi volume trống; nếu đã có database cũ, cần sao lưu và áp dụng migration phù hợp thay vì chạy lại schema ban đầu.
+
 ## Cấu trúc
 
 - `backend/` — API NestJS, xác thực, sách, độc giả, mượn trả, phạt và báo cáo.
